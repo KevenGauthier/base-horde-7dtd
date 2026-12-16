@@ -50,6 +50,7 @@ th{color:var(--dim);font-weight:600}
 .note{font-size:13px;color:var(--dim)}
 .layer{border-left:3px solid var(--red);padding:4px 0 4px 14px;margin-bottom:16px}
 .crew{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}.crew span{font:700 18px 'Barlow Condensed',sans-serif;padding:6px 12px;border-radius:8px}.crew .x{background:#107c10;color:#fff}.crew .pc{background:#2b5fd9;color:#fff}
+.fix{border:1px solid #5a1c1c;border-radius:14px;padding:14px 16px;background:#1d0d0f}.fix b.bad{color:#ff8a6b}.fix b.ok{color:#7fe08a}
 .tip{background:#2a0f10;border:1px solid #5a1c1c;border-radius:14px;padding:16px 18px}
 .scroll{overflow-x:auto}
 nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:10px 0;font-weight:600}
@@ -66,20 +67,20 @@ nav a{color:var(--dim);text-decoration:none}nav a:hover{color:var(--moon)}
 
 <section class="band hero">
 <div class="wrap">
-<h1>Le couloir de la mort : base de horde du jour 35</h1>
+<h1>Le pont-levis : base de horde du jour 35</h1>
 <p class="crew"><span class="x">BLACKSMILE · Xbox</span><span class="pc">Apez Mini Math · PC</span></p>
-<p class="lead">Une plateforme de tir en acier à 5 blocs du sol, un seul couloir d'un bloc de large pour forcer le pathing, et un bloc sacrificiel en béton armé qu'<b>Apez Mini Math</b> répare pendant que <b>BLACKSMILE</b> tire. Lance la construction, puis la simulation.</p>
-<nav class="scroll"><a href="#pathing">Pourquoi ça tient</a><a href="#couches">Couche par couche</a><a href="#mat">Matériaux</a><a href="#plan">Plan J31 à J35</a><a href="#horde">Pendant la horde</a><a href="#evol">Évolution J42+</a></nav>
+<p class="lead">Version 2. La horde a toujours un chemin jusqu'à vous : un escalier, puis un pont d'un bloc de large. Au bout du pont, deux trappes. Quand les zombies marchent dessus, Apez Mini Math les ouvre et ils tombent de 6 blocs, puis refont le tour. Tant qu'un chemin existe, ils ne frappent pas vos piliers.</p>
+<nav class="scroll"><a href="#v1">Ce qui clochait</a><a href="#pathing">Pourquoi ça tient</a><a href="#couches">Couche par couche</a><a href="#mat">Matériaux</a><a href="#plan">Plan J31 à J35</a><a href="#horde">Pendant la horde</a><a href="#evol">Évolution J42+</a></nav>
 
 <div class="stage">
  <div class="view" id="view">
   <svg id="iso" role="img" aria-label="Maquette isométrique de la base"></svg>
   <div class="legend-z"><span style="--c:#6ee36e">Radié (vert)</span><span style="--c:#4fb3ff">Chargé (bleu)</span><span style="--c:#ff9a3c">Infernal (orange)</span></div>
   <div class="hud">
-   <div><b id="hPhase">0/8</b><span>Étape</span></div>
+   <div><b id="hPhase">0/7</b><span>Étape</span></div>
    <div><b id="hBlocks">0</b><span>Blocs posés</span></div>
    <div><b id="hKills">0</b><span>Zombies tués</span></div>
-   <div><b id="hHp">100%</b><span>Bloc sacrificiel</span></div>
+   <div><b id="hDrops">0</b><span>Chutes</span></div>
   </div>
   <div class="ctl">
    <button id="bBuild" class="on">Construire</button>
@@ -90,246 +91,252 @@ nav a{color:var(--dim);text-decoration:none}nav a:hover{color:var(--moon)}
  </div>
  <div class="term" id="term" aria-live="polite"></div>
 </div>
-<p class="note">La simulation est une illustration du comportement attendu, pas un calcul exact du moteur du jeu.</p>
+<p class="note">La simulation illustre le comportement attendu. Ce n'est pas un calcul exact du moteur du jeu.</p>
 </div>
 </section>
 
-<section class="band alt" id="pathing">
+<section class="band alt" id="v1">
+<div class="wrap">
+<h2>Ce qui clochait dans la version 1</h2>
+<div class="cols">
+ <div class="fix"><p><b class="bad">Cul-de-sac.</b> Le couloir finissait sur un mur, sans chemin jusqu'à vous. Quand un zombie n'a aucun chemin, il se met à casser des blocs, et rien ne garantit qu'il choisit le bon. Les piliers étaient juste à côté.</p><p><b class="ok">Correctif :</b> il y a maintenant un vrai chemin jusqu'à la plateforme. Les zombies marchent au lieu de creuser.</p></div>
+ <div class="fix"><p><b class="bad">Murs aussi faibles que le bloc sacrificiel.</b> Les murs du couloir étaient en béton armé, comme le bloc à frapper. La horde pouvait percer sur le côté.</p><p><b class="ok">Correctif :</b> plus de murs du tout. Le pont est en acier et rien d'autre n'est à portée.</p></div>
+ <div class="fix"><p><b class="bad">Piliers d'un seul bloc.</b> Un démolisseur qui explose à côté, et la plateforme tombe.</p><p><b class="ok">Correctif :</b> piliers en acier de 2 × 2, à l'écart du chemin des zombies.</p></div>
+ <div class="fix"><p><b class="bad">Trop petit pour votre horde.</b> Au jour 35, à deux, avec de l'XP en plus et des radiés, chargés et infernaux qui apparaissent, votre gamestage est déjà haute. Un couloir de 9 blocs ne suffisait pas.</p><p><b class="ok">Correctif :</b> la chute renvoie chaque zombie au début du parcours. Ils prennent des dégâts à chaque tour et vous tirent dessus jamais.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="pathing">
 <div class="wrap cols">
  <div>
-  <h2>Les zombies vont où on leur dit d'aller</h2>
-  <p>En horde, chaque zombie calcule le chemin le moins « cher » jusqu'aux joueurs. Un bloc à casser compte comme un coût proportionnel à ses points de vie. Tant qu'il existe une route où il marche presque jusqu'à toi, il la prend.</p>
+  <h2>Pourquoi les zombies ne cassent rien</h2>
   <ol>
-   <li>Tout ce qui touche le sol autour de la base est en <b>acier</b> (≈ 10 000 PV) : trop cher, ignoré.</li>
-   <li>Le couloir est ouvert et marchable jusqu'au bout : c'est la route la moins chère.</li>
-   <li>Au bout, 2 blocs de <b>béton armé</b> (≈ 5 000 PV) : le point le plus faible, donc là où toute la horde frappe.</li>
-   <li>Ce point est juste sous vos pieds : vous tirez vers le bas à travers des barreaux de fer, eux ne peuvent pas vous toucher.</li>
+   <li>En horde, chaque zombie cherche le chemin le moins coûteux jusqu'au joueur. Si un chemin à pied existe, il le prend au lieu de creuser.</li>
+   <li>Ici, ce chemin existe : escalier, pont, puis trappes fermées qui font partie du pont.</li>
+   <li>Quand 2 ou 3 zombies sont sur les trappes, Apez Mini Math les ouvre. Ils tombent de 6 blocs jusqu'au sol, juste à côté.</li>
+   <li>Au sol, le chemin le plus court vers vous, c'est encore l'escalier. Ils refont donc le tour, sous le feu de BLACKSMILE.</li>
+   <li>Ceux qui arrivent pendant que les trappes sont fermées frappent les barreaux devant vous. C'est le seul bloc qui prend des coups, et on peut le réparer d'en haut.</li>
   </ol>
  </div>
- <div>
-  <h3>Points de vie des blocs (≈)</h3>
-  <div class="bars" id="hpBars"></div>
-  <p class="note">Valeurs approximatives tirées des versions 1.x et 2.x. Vérifie en jeu en visant un bloc : la barre de vie s'affiche. Console était en 2.6 au printemps 2026 ; si une mise à jour a changé ces chiffres, la logique reste la même.</p>
+ <div class="tip">
+  <h3>À tester la veille, sans faute</h3>
+  <p>La nuit du jour 34, attirez quelques zombies normaux et faites-les passer sur le pont. Vérifiez trois choses :</p>
+  <ul>
+   <li>Ils montent bien l'escalier, sans s'arrêter pour casser quelque chose.</li>
+   <li>Apez Mini Math atteint les deux trappes depuis la plateforme et les ouvre sans descendre.</li>
+   <li>Après la chute, ils repartent vers l'escalier.</li>
+  </ul>
+  <p class="note">Le comportement des zombies change d'une mise à jour à l'autre, et la dernière version console vérifiée est la 2.6. Si un de ces tests rate, envoie-moi ce que vous avez vu et j'ajuste le plan.</p>
  </div>
 </div>
 </section>
 
-<section class="band" id="couches">
+<section class="band alt" id="couches">
 <div class="wrap">
 <h2>Construction couche par couche</h2>
-<p>Repère : le couloir arrive par le <b>sud</b>. La grille fait 15 blocs (est-ouest) sur 17 (nord-sud). x = colonne de 0 à 14 d'ouest en est, z = rangée de 0 à 16 du nord au sud, y = hauteur (0 = sol).</p>
+<p>Repère : l'escalier part vers le <b>sud</b>. x = colonne d'ouest en est (0 à 14), z = rangée du nord au sud (0 à 23), y = hauteur (0 = sol). Le centre de tout le parcours est la colonne x = 7.</p>
 <div class="cols" id="layers"></div>
 </div>
 </section>
 
-<section class="band alt" id="mat">
+<section class="band" id="mat">
 <div class="wrap cols">
  <div>
-  <h2>Ce qu'il te faut</h2>
-  <p>Comptage automatique à partir du plan ci-dessus.</p>
+  <h2>Ce qu'il vous faut</h2>
+  <p>Comptage automatique à partir du plan.</p>
   <div class="scroll"><table id="matT"><thead><tr><th>Bloc</th><th>Quantité</th><th>Rôle</th></tr></thead><tbody></tbody></table></div>
  </div>
  <div>
   <div class="big" id="matTotal">0</div>
-  <p>blocs au total, faisable en 2 jours à deux si l'un mine et l'autre construit.</p>
+  <p>blocs au total. Montez tout en bois ou en pavé d'abord, puis améliorez au marteau. Ça va beaucoup plus vite que de poser de l'acier directement.</p>
   <h3>Où trouver vite</h3>
   <ul>
-   <li><b>Acier forgé</b> : forge avec creuset, fer + charbon + argile. Démonte voitures et appareils pour le fer.</li>
-   <li><b>Béton armé</b> : ciment au mélangeur (calcaire du désert ou de la toundra) + pierre + gravier. Améliore des blocs déjà posés.</li>
-   <li><b>Barreaux de fer</b> : forge, fer seulement. Le plus rapide de la liste.</li>
-   <li><b>Pièges à lames</b> : perk d'électricité (Advanced Engineering) + pièces mécaniques et moteurs. Sinon, remplace-les par des barreaux et tirez plus.</li>
+   <li><b>Acier</b> : il faut une forge avec un creuset. Fer, charbon et argile. Démontez voitures et électroménagers pour le fer.</li>
+   <li><b>Pas encore de creuset ?</b> Mettez du béton armé partout, sauf aux 4 piliers et au pont. Ceux-là passent en acier en premier.</li>
+   <li><b>Trappes</b> : en fer ou en acier, à la forge.</li>
+   <li><b>Pics en fer</b> : optionnels, sur la zone de chute pour ajouter des dégâts.</li>
   </ul>
  </div>
 </div>
 </section>
 
-<section class="band" id="plan">
+<section class="band alt" id="plan">
 <div class="wrap">
 <h2>Plan jour par jour jusqu'à la lune de sang</h2>
 <div class="cols" id="days"></div>
 </div>
 </section>
 
-<section class="band alt" id="horde">
+<section class="band" id="horde">
 <div class="wrap cols">
  <div>
   <h2>La nuit du 35, à deux</h2>
   <ol>
-   <li><b>Tireur : BLACKSMILE</b> (Xbox) : bord sud de la plateforme, vise les têtes dans le couloir. Les verts se régénèrent : on les finit d'abord.</li>
-   <li><b>Réparateur : Apez Mini Math</b> (PC) : tire aussi, mais dès que le bloc sacrificiel passe sous 50 %, il descend la tête à la trappe et répare au marteau ou au cloueur.</li>
-   <li>Avant 22 h : cassez les 2 premiers barreaux de l'échelle, fermez la trappe, rechargez le générateur.</li>
-   <li>Vautours : le toit en barreaux les bloque. S'ils passent, celui qui ne répare pas s'en occupe.</li>
-   <li>Démolisseurs (gros zombie à bombe sur la poitrine) : tirez-leur dans la tête quand ils sont <b>loin</b> de la base, jamais dans la poitrine près des murs.</li>
+   <li><b>BLACKSMILE (tireur)</b> : au bord sud de la plateforme. Vise les têtes sur le pont et dans l'escalier. Tue d'abord les verts, parce qu'ils se soignent.</li>
+   <li><b>Apez Mini Math (trappes et réparations)</b> : collé aux trappes. Il ouvre quand 2 ou 3 zombies sont dessus, puis il referme tout de suite pour que le chemin existe encore. Entre deux chutes, il tire et répare les barreaux.</li>
+   <li><b>Avant 22 h</b> : cassez les 2 premiers barreaux de l'échelle, fermez la trappe d'accès et vérifiez que les deux trappes du pont sont <b>fermées</b>.</li>
+   <li><b>Vautours</b> : le toit en barreaux les arrête. Celui qui ne s'occupe pas des trappes les abat.</li>
+   <li><b>Démolisseurs</b> : la plus grosse menace. Abattez-les d'une balle dans la tête pendant qu'ils sont encore dans l'escalier, loin de la plateforme. Ne tirez jamais dans la bombe sur leur poitrine. Si le pont saute, la horde n'a plus de chemin et va frapper ailleurs. Gardez 6 blocs d'acier pour le reconstruire.</li>
   </ol>
  </div>
  <div class="tip">
-  <h3>Les zombies vert, bleu et orange</h3>
-  <p>Vert = radié, bleu = chargé, orange = infernal.</p>
+  <h3>Vert, bleu et orange</h3>
   <ul>
-   <li>Les <b>chargés</b> résistent à l'électricité : n'investis pas dans les clôtures électriques.</li>
-   <li>Les <b>infernaux</b> résistent au feu : pas de molotovs ni de munitions incendiaires comme plan principal.</li>
-   <li>Les <b>radiés</b> se soignent : il faut du dégât concentré, tête en priorité.</li>
+   <li><b>Chargés (bleu)</b> : ils résistent à l'électricité, alors oubliez les clôtures électriques.</li>
+   <li><b>Infernaux (orange)</b> : ils résistent au feu, alors pas de molotovs comme plan principal.</li>
+   <li><b>Radiés (vert)</b> : ils se régénèrent. Il faut des dégâts concentrés, à la tête.</li>
   </ul>
-  <p class="note">Les résistances exactes peuvent changer selon la version console. C'est pour ça que la base mise sur des dégâts physiques (balles et lames), qui marchent contre tout.</p>
+  <p>C'est pour ça que cette base mise sur les balles et la chute : des dégâts physiques, qui marchent contre les trois.</p>
+  <p class="note">Les résistances exactes peuvent changer selon la version.</p>
  </div>
 </div>
 </section>
 
-<section class="band" id="evol">
+<section class="band alt" id="evol">
 <div class="wrap">
 <h2>Faire grandir la base après le 35</h2>
 <div class="cols" id="evo"></div>
-<p class="note">Sources consultées : <a style="color:var(--moon)" href="https://7d2d.net/7-days-to-die-console-update-will-we-ever-get-the-pc-versions-goodies/">état de la version console</a>, <a style="color:var(--moon)" href="https://xgamingserver.com/blog/7-days-to-die-horde-base-defense-guide/">guide des bases de horde</a>.</p>
+<p class="note">Sources : <a style="color:var(--moon)" href="https://wiki.7d2d.net/guides/horde-base-designs-2025.html">designs de bases de horde (V2.6)</a>, <a style="color:var(--moon)" href="https://7d2d.net/7-days-to-die-console-update-will-we-ever-get-the-pc-versions-goodies/">état de la version console</a>.</p>
 </div>
 </section>
 
 <script>
 {
 const MAT={
- steel:{n:"Acier",top:"#a9bccb",l:"#6f8292",r:"#56677a",hp:10000,role:"Piliers, plancher, parapet"},
- rc:{n:"Béton armé",top:"#cfc8bc",l:"#9b948a",r:"#7d776e",hp:5000,role:"Murs du couloir"},
- sac:{n:"Béton armé (sacrificiel)",top:"#ff8a6b",l:"#d0503a",r:"#a63a29",hp:5000,role:"Le bloc que la horde frappe"},
- bars:{n:"Barreaux de fer",top:"rgba(150,165,180,.45)",l:"rgba(110,125,140,.4)",r:"rgba(90,105,120,.4)",hp:1000,role:"Plafond du couloir, toit, fenêtres de tir"},
- blade:{n:"Piège à lames",top:"#ffd166",l:"#c99a2e",r:"#a37a1d",hp:2000,role:"Dégâts continus dans le couloir"},
- gen:{n:"Générateur",top:"#7fe08a",l:"#4ea85a",r:"#3b8446",hp:2000,role:"Alimente les lames (essence)"},
- lad:{n:"Échelle",top:"#a07040",l:"#7a5530",r:"#5e4024",hp:300,role:"Accès, à casser avant la horde"},
- hatch:{n:"Trappe en acier",top:"#e33a2c",l:"#a8261c",r:"#861d15",hp:5000,role:"Entrée de la plateforme"}
+ steel:{n:"Acier",top:"#a9bccb",l:"#6f8292",r:"#56677a",role:"Piliers, plancher, pont, parapet"},
+ rc:{n:"Béton armé",top:"#cfc8bc",l:"#9b948a",r:"#7d776e",role:"Escalier et son remplissage"},
+ hatch:{n:"Trappe en fer",top:"#ff8a6b",l:"#d0503a",r:"#a63a29",role:"Le pont-levis (2) et l'accès joueur (1)"},
+ bars:{n:"Barreaux de fer",top:"rgba(150,165,180,.5)",l:"rgba(110,125,140,.45)",r:"rgba(90,105,120,.45)",role:"Fenêtre de tir sud et toit anti-vautours"},
+ lad:{n:"Échelle",top:"#a07040",l:"#7a5530",r:"#5e4024",role:"Accès, à casser avant la horde"}
 };
 const B=[];
-const add=(x,y,z,m,p)=>B.push({x,y,z,m,p});
-// phase 1 piliers
-for(const [x,z] of [[5,3],[9,3],[5,7],[9,7],[7,3]]) for(let y=0;y<4;y++) add(x,y,z,'steel',1);
-// phase 2 plancher
-for(let x=5;x<=9;x++)for(let z=3;z<=7;z++) add(x,4,z,'steel',2);
-// phase 3 sacrificiel + colonne au-dessus
-for(const z of [6,7]){add(7,0,z,'sac',3);add(7,1,z,'sac',3);}
-add(7,2,7,'steel',3);add(7,3,7,'steel',3);add(6,0,7,'steel',3);add(6,1,7,'steel',3);add(8,0,7,'steel',3);add(8,1,7,'steel',3);
-// phase 4 murs du couloir
-for(let z=8;z<=16;z++)for(let y=0;y<2;y++){add(6,y,z,'rc',4);add(8,y,z,'rc',4);}
-// phase 5 plafond
-for(let z=8;z<=16;z++){add(6,2,z,'rc',5);add(8,2,z,'rc',5);if(![10,12,14].includes(z))add(7,2,z,'bars',5);}
-// phase 6 pieges + generateur
-for(const z of [10,12,14]) add(7,2,z,'blade',6);
-add(6,5,4,'gen',6);
-// phase 7 parapet + toit
-for(let x=5;x<=9;x++)for(let z=3;z<=7;z++){
- const edge=x==5||x==9||z==3||z==7;
- if(edge){ if(x==7&&z==3){add(7,5,3,'hatch',7);continue}
-  add(x,5,z,z==7?'bars':'steel',7);
-  if((x==5||x==9)&&(z==3||z==7)) add(x,6,z,'steel',7);}
- add(x,7,z,'bars',7);
+const add=(x,y,z,m,p,h)=>B.push({x,y,z,m,p,h});
+// 1 piliers 2x2
+for(const [x0,z0] of [[4,0],[9,0],[4,5],[9,5]])for(let dx=0;dx<2;dx++)for(let dz=0;dz<2;dz++)for(let y=0;y<6;y++)add(x0+dx,y,z0+dz,'steel',1);
+// 2 plancher
+for(let x=4;x<=10;x++)for(let z=0;z<=6;z++)add(x,6,z,'steel',2);
+// 3 pont + supports
+for(let z=9;z<=14;z++)add(7,6,z,'steel',3);
+for(const z of [11,14])for(let y=0;y<6;y++)add(7,y,z,'steel',3);
+// 4 escalier
+for(let k=0;k<6;k++){const z=15+k;for(let y=0;y<6-k;y++)add(7,y,z,'rc',4);}
+// 5 trappes
+add(7,6,7,'hatch',5,1);add(7,6,8,'hatch',5,1);
+// 6 parapet + toit
+for(let x=4;x<=10;x++)for(let z=0;z<=6;z++){
+ const edge=x==4||x==10||z==0||z==6;
+ if(edge){if(x==7&&z==0){add(7,7,0,'hatch',6);continue}
+  add(x,7,z,z==6?'bars':'steel',6);
+  if((x==4||x==10)&&(z==0||z==6))add(x,8,z,'steel',6);}
+ add(x,9,z,'bars',6);
 }
-// phase 8 echelle
-for(let y=1;y<=5;y++) add(7,y,2,'lad',8);
+// 7 echelle
+for(let y=0;y<=6;y++)add(7,y,-1,'lad',7);
 
-const PH=["Piliers d'acier","Plancher de tir","Bloc sacrificiel","Murs du couloir","Plafond et barreaux","Pièges et courant","Parapet et toit","Accès joueur"];
+const PH=["Piliers d'acier 2 × 2","Plancher de tir","Pont et supports","Escalier","Pont-levis (trappes)","Parapet et toit","Accès joueur"];
 const LOG=[
- ["Piliers","4 coins + 1 colonne d'accès, acier, hauteur 4 (y 0 à 3)","Un pilier d'acier coûte 2× plus cher à casser que le béton armé : la horde l'ignore."],
- ["Plancher","Dalle 5×5 en acier à y = 4. Vous serez debout à 5 blocs du sol.","Hors de portée de saut, même empilés à deux."],
- ["Sacrificiel","2 blocs de profondeur × 2 de haut en béton armé, centre sud (x 7, z 6-7)","Point le plus faible de toute la base : 5 000 PV contre 10 000 partout ailleurs."],
- ["Couloir","Murs béton armé, x 6 et x 8, de z 8 à z 16, 2 de haut","Largeur 1 bloc : un seul zombie de front, file indienne."],
- ["Plafond","y = 2 : béton armé sur les murs, barreaux de fer au centre","On tire à travers les barreaux. Hauteur du dessus : 3 blocs, ils ne grimpent pas."],
- ["Pièges","3 pièges à lames au plafond (z 10, 12, 14) + générateur sur la dalle","Dégâts sur toute la longueur. Le générateur reste hors d'atteinte."],
- ["Parapet","Acier sur 3 côtés, barreaux côté sud pour tirer. Toit en barreaux à y = 7","Bloque les vautours sans gêner la visée."],
- ["Accès","Échelle côté nord (y 1 à 5) + trappe en acier","Avant 22 h : cassez les barreaux y 1 et 2 de l'échelle."]
+ ["4 piliers de 2 × 2 en acier, hauteur 6 (y 0 à 5)","Un démolisseur ne coupe pas un pilier de 4 blocs d'acier d'un coup."],
+ ["Dalle 7 × 7 en acier à y = 6, vous êtes debout à 7 blocs du sol","Hors de portée de saut, même pour les zombies empilés."],
+ ["Pont d'un bloc en acier (x 7, z 9 à 14) sur 2 colonnes d'acier","Un seul zombie de front : file indienne, cibles faciles."],
+ ["Escalier de 6 marches, z 15 à 20, rempli de béton armé","Le chemin à pied existe : ils montent au lieu de creuser."],
+ ["2 trappes en fer entre le pont et la dalle (x 7, z 7 et 8)","Fermées = pont. Ouvertes = chute de 6 blocs."],
+ ["Parapet en acier, barreaux côté sud, toit en barreaux à y = 9","Tir libre vers le pont, et les vautours restent dehors."],
+ ["Échelle côté nord + trappe d'accès dans le parapet","Avant 22 h : cassez les barreaux y 0 et 1 de l'échelle."]
 ];
 
 const svg=document.getElementById('iso'),term=document.getElementById('term'),view=document.getElementById('view');
-const T=22;
+const T=18;
 const P=(x,y,z)=>[(x-z)*T,(x+z)*T/2-y*T];
 const pts=a=>a.map(q=>q.join(',')).join(' ');
 B.sort((a,b)=>(a.x+a.z)-(b.x+b.z)||a.y-b.y||a.x-b.x);
 let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
-const parts=B.map((b,i)=>{
- const {x,y,z}=b,c=MAT[b.m];
- const top=[P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)];
- const rt=[P(x+1,y,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x+1,y,z+1)];
- const lf=[P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)];
- for(const q of [...top,...rt,...lf]){mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1]);}
- const xr=(b.x==8&&b.z>=8)||(b.y==2&&b.z>=8)||(b.m=='sac')?' xr':'';
+const ext=q=>{mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1])};
+const parts=B.map(b=>{
+ const {x,y,z}=b,c=MAT[b.m],th=b.h?.25:1;
+ const top=[P(x,y+th,z),P(x+1,y+th,z),P(x+1,y+th,z+1),P(x,y+th,z+1)];
+ const rt=[P(x+1,y,z),P(x+1,y+th,z),P(x+1,y+th,z+1),P(x+1,y,z+1)];
+ const lf=[P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+th,z+1),P(x,y+th,z+1)];
+ [...top,...rt,...lf].forEach(ext);
  const st='stroke="#0f0a0b" stroke-width=".6"';
- return `<g class="g-blk off${xr}" data-p="${b.p}"><polygon points="${pts(rt)}" fill="${c.r}" ${st}/><polygon points="${pts(lf)}" fill="${c.l}" ${st}/><polygon points="${pts(top)}" fill="${c.top}" ${st}/></g>`;
+ return `<g class="g-blk off${b.h?' hz':''}" data-p="${b.p}"><polygon points="${pts(rt)}" fill="${c.r}" ${st}/><polygon points="${pts(lf)}" fill="${c.l}" ${st}/><polygon points="${pts(top)}" fill="${c.top}" ${st}/></g>`;
 });
-// sol
 let ground='';
-for(let x=0;x<15;x++)for(let z=0;z<17;z++){const q=[P(x,0,z),P(x+1,0,z),P(x+1,0,z+1),P(x,0,z+1)];ground+=`<polygon points="${pts(q)}" fill="${(x+z)%2?'#2a1d18':'#241915'}"/>`;for(const p of q){mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mxy=Math.max(mxy,p[1]);}}
-const pad=20;
-svg.setAttribute('viewBox',`${mnx-pad} ${mny-60} ${mxx-mnx+pad*2} ${mxy-mny+80}`);
-const moon=`<circle cx="${mxx-40}" cy="${mny-20}" r="26" fill="#c42a1f"/><circle cx="${mxx-48}" cy="${mny-26}" r="26" fill="#e33a2c" opacity=".55"/>`;
-const [ex,ey]=P(7.5,0,17.4);
-svg.innerHTML=moon+`<g>${ground}</g><text x="${ex}" y="${ey+18}" fill="#ff6b4a" font-size="13" font-family="Barlow" text-anchor="middle">entrée sud</text><g id="blk">${parts.join('')}</g><g id="fx"></g>`;
-const G=[...svg.querySelectorAll('.g-blk')],fx=svg.querySelector('#fx');
+for(let x=0;x<15;x++)for(let z=-2;z<24;z++){const q=[P(x,0,z),P(x+1,0,z),P(x+1,0,z+1),P(x,0,z+1)];q.forEach(ext);ground+=`<polygon points="${pts(q)}" fill="${(x+z)%2?'#2a1d18':'#241915'}"/>`}
+const pad=16;
+svg.setAttribute('viewBox',`${mnx-pad} ${mny-50} ${mxx-mnx+pad*2} ${mxy-mny+70}`);
+const moon=`<circle cx="${mxx-40}" cy="${mny-14}" r="24" fill="#c42a1f"/><circle cx="${mxx-47}" cy="${mny-20}" r="24" fill="#e33a2c" opacity=".55"/>`;
+const [ex,ey]=P(7.5,0,24.4),[fx0,fy0]=P(7.5,0,8);
+svg.innerHTML=moon+`<g>${ground}</g><polygon id="pit" points="${pts([P(7,0,7),P(8,0,7),P(8,0,9),P(7,0,9)])}" fill="#5a1414" opacity=".8"/><text x="${ex}" y="${ey+16}" fill="#ff6b4a" font-size="12" font-family="Barlow" text-anchor="middle">arrivée de la horde</text><text x="${fx0+26}" y="${fy0+14}" fill="#ff8a6b" font-size="11" font-family="Barlow">zone de chute</text><g id="blk">${parts.join('')}</g><g id="fx"></g>`;
+const G=[...svg.querySelectorAll('.g-blk')],fx=svg.querySelector('#fx'),HZ=[...svg.querySelectorAll('.hz')];
 
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let phase=0,timers=[];
+const NP=PH.length;
+let phase=0,timers=[],stop=true;
 const line=(t,c='')=>{const d=document.createElement('div');d.className=c;term.appendChild(d);
  if(reduce){d.textContent=t;term.scrollTop=1e9;return Promise.resolve()}
  return new Promise(r=>{let i=0;const f=()=>{d.textContent=t.slice(0,i+=3);term.scrollTop=1e9;if(i<t.length)timers.push(setTimeout(f,12));else r()};f()})};
 const count=()=>G.filter(g=>!g.classList.contains('off')).length;
 async function doPhase(p){
- const list=G.filter(g=>+g.dataset.p==p);
- list.forEach((g,i)=>timers.push(setTimeout(()=>{g.classList.remove('off');$('hBlocks').textContent=count()},reduce?0:i*22)));
+ G.filter(g=>+g.dataset.p==p).forEach((g,i)=>timers.push(setTimeout(()=>{g.classList.remove('off');$('hBlocks').textContent=count()},reduce?0:i*14)));
  const n=B.filter(b=>b.p==p).length,L=LOG[p-1];
- $('hPhase').textContent=p+'/8';
- await line(`> [${p}/8] ${PH[p-1].toUpperCase()}  ·  ${n} blocs`,'k');
- await line(`  ${L[1]}`,'s');
- await line(`  pourquoi : ${L[2]}`);
+ $('hPhase').textContent=p+'/'+NP;
+ await line(`> [${p}/${NP}] ${PH[p-1].toUpperCase()}  ·  ${n} blocs`,'k');
+ await line(`  ${L[0]}`,'s');
+ await line(`  pourquoi : ${L[1]}`);
 }
-async function buildAll(){while(phase<8){phase++;await doPhase(phase);await new Promise(r=>timers.push(setTimeout(r,reduce?0:500)))}
- await line(`> STRUCTURE TERMINÉE  ·  ${B.length} blocs  ·  point faible = bloc sacrificiel (5 000 PV)`,'g');}
-$('bBuild').onclick=()=>{if(phase<8)buildAll()};
-$('bStep').onclick=()=>{if(phase<8){phase++;doPhase(phase)}};
-$('bReset').onclick=()=>{timers.forEach(clearTimeout);timers=[];stop=true;phase=0;G.forEach(g=>g.classList.add('off'));fx.innerHTML='';term.innerHTML='';view.classList.remove('xray');
- $('hPhase').textContent='0/8';$('hBlocks').textContent='0';$('hKills').textContent='0';$('hHp').textContent='100%';intro()};
+async function buildAll(){while(phase<NP){phase++;await doPhase(phase);await new Promise(r=>timers.push(setTimeout(r,reduce?0:450)))}
+ await line(`> STRUCTURE TERMINÉE  ·  ${B.length} blocs  ·  chemin ouvert jusqu'aux trappes`,'g');}
+$('bBuild').onclick=()=>{if(phase<NP)buildAll()};
+$('bStep').onclick=()=>{if(phase<NP){phase++;doPhase(phase)}};
+$('bReset').onclick=()=>{timers.forEach(clearTimeout);timers=[];stop=true;phase=0;G.forEach(g=>g.classList.add('off'));fx.innerHTML='';term.innerHTML='';HZ.forEach(h=>h.style.opacity='');
+ ['hPhase','hBlocks','hKills','hDrops'].forEach((k,i)=>$(k).textContent=i?'0':'0/'+NP);intro()};
 
-// simulation
+// trajet : approche, escalier, pont
+const UP=[[7.5,0,23.5],[7.5,0,21.2]];
+for(let k=5;k>=0;k--)UP.push([7.5,6-k,15.5+k]);
+UP.push([7.5,7,14.5],[7.5,7,7.6]);
+const BACK=[[8.9,0,8.2],[8.9,0,21.8],[7.5,0,21.8],[7.5,0,21.2]];
 const ZC={rad:'#6ee36e',chg:'#4fb3ff',inf:'#ff9a3c'};
-let stop=true;
-async function sim(){
- if(phase<8){G.forEach(g=>g.classList.remove('off'));phase=8;$('hPhase').textContent='8/8';$('hBlocks').textContent=B.length}
- stop=false;view.classList.add('xray');fx.innerHTML='';
- await line('> LUNE DE SANG  ·  22 h 00  ·  horde en approche','k');
- await line('  vue rayons X : murs est et plafond transparents','s');
- const Z=[];let spawned=0,kills=0,hp=5000,last=performance.now(),cd=[0,0],repairs=0,repairing=0;
- const total=26,types=['rad','chg','inf'];
- const shooters=[[6.5,5,6.6],[8.5,5,6.6]];
- const sp=shooters.map(s=>P(...s));
- let spawnT=0;
+function sim(){
+ if(phase<NP){G.forEach(g=>g.classList.remove('off'));phase=NP;$('hPhase').textContent=NP+'/'+NP;$('hBlocks').textContent=B.length}
+ stop=false;fx.innerHTML='';
+ line('> LUNE DE SANG  ·  22 h 00  ·  horde en approche','k');
+ const Z=[];let spawned=0,kills=0,drops=0,last=performance.now(),cd=[0,0],spawnT=0,open=0,bars=100;
+ const total=24,types=['rad','chg','inf'];
+ const sp=[P(7.5,7,6.3),P(6.2,7,6.3)];
  const frame=now=>{
   if(stop)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;
   spawnT-=dt;
-  if(spawned<total&&spawnT<=0){const t=types[spawned%3];Z.push({z:17.3,t,hp:t=='rad'?140:110,sp:t=='inf'?1.9:1.35,att:0});spawned++;spawnT=.7+Math.random()*.6}
-  Z.sort((a,b)=>a.z-b.z);
-  let front=8.15;
+  if(spawned<total&&spawnT<=0){const t=types[spawned%3];Z.push({p:[...UP[0]],path:UP,i:1,t,hp:t=='rad'?150:120,sp:t=='inf'?2.3:1.7,fall:0});spawned++;spawnT=.9+Math.random()*.7}
+  // trappes
+  const onH=Z.filter(z=>z.path==UP&&z.i>=UP.length-1&&z.p[2]<9.1&&!z.fall);
+  if(open>0){open-=dt;if(open<=0){HZ.forEach(h=>h.style.opacity='');}}
+  else if(onH.length>=2||onH.some(z=>z.p[2]<=7.7)){open=1;HZ.forEach(h=>h.style.opacity='.15');drops+=onH.length;onH.forEach(z=>{z.fall=1;z.hp-=35});line(`  Apez Mini Math · trappes ouvertes · ${onH.length} zombie(s) en chute`,'w')}
   let shots='';
   for(const z of Z){
-   const goal=front;
-   if(z.z>goal) z.z=Math.max(goal,z.z-z.sp*dt);
-   front=z.z+.85;
-   if(z.z<=8.2){hp-=26*dt}
-   for(const bz of [10.5,12.5,14.5]) if(Math.abs(z.z-bz)<.5) z.hp-=34*dt;
-   if(z.t=='rad') z.hp=Math.min(140,z.hp+6*dt);
+   if(z.fall){z.p[1]-=14*dt;if(z.p[1]<=0){z.p[1]=0;z.fall=0;z.path=BACK;z.i=0}continue}
+   const w=z.path[z.i];if(!w)continue;
+   const d=[w[0]-z.p[0],w[1]-z.p[1],w[2]-z.p[2]],L=Math.hypot(...d),st=z.sp*dt;
+   if(L<=st){z.p=[...w];z.i++;if(z.path==BACK&&z.i>=BACK.length){z.path=UP;z.i=2}if(z.path==UP&&z.i>=UP.length){z.i=UP.length;bars-=4*dt}}
+   else z.p=z.p.map((v,k)=>v+d[k]/L*st);
+   if(z.t=='rad')z.hp=Math.min(150,z.hp+5*dt);
   }
-  // tirs
   for(let s=0;s<2;s++){
-   cd[s]-=dt;
-   if(s==1&&repairing>0){repairing-=dt;continue}
-   if(s==1&&hp<2500){repairing=2.2;hp=Math.min(5000,hp+2000);repairs++;line(`  Apez Mini Math · réparation #${repairs} · bloc sacrificiel remonté à ${Math.round(hp/50)} %`,'w');continue}
-   const tgt=Z.filter(z=>z.z<16.5)[s%2==0?0:Math.min(1,Z.length-1)]||Z[0];
-   if(tgt&&tgt.z<16.5&&cd[s]<=0){cd[s]=.42;tgt.hp-=38;const [tx,ty]=P(7.5,1.4,tgt.z);shots+=`<line x1="${sp[s][0]}" y1="${sp[s][1]}" x2="${tx}" y2="${ty}" stroke="#ffd166" stroke-width="1.6"/>`}
+   cd[s]-=dt;if(s==1&&open>0)continue;
+   const c=Z.filter(z=>!z.fall&&z.path==UP&&z.i>=3).sort((a,b)=>a.p[2]-b.p[2]);
+   const tgt=c[s]||c[0];
+   if(tgt&&cd[s]<=0){cd[s]=s?.6:.4;tgt.hp-=34;const [tx,ty]=P(tgt.p[0],tgt.p[1]+1.3,tgt.p[2]);shots+=`<line x1="${sp[s][0]}" y1="${sp[s][1]-14}" x2="${tx}" y2="${ty}" stroke="#ffd166" stroke-width="1.4"/>`}
   }
-  for(let i=Z.length-1;i>=0;i--) if(Z[i].hp<=0){kills++;Z.splice(i,1)}
-  hp=Math.max(0,hp);
-  $('hKills').textContent=kills;$('hHp').textContent=Math.round(hp/50)+'%';
+  for(let i=Z.length-1;i>=0;i--)if(Z[i].hp<=0){kills++;Z.splice(i,1)}
+  $('hKills').textContent=kills;$('hDrops').textContent=drops;
   let s='';
-  for(const z of Z){const [x,y]=P(7.5,0,z.z+.5);s+=`<g><ellipse cx="${x}" cy="${y}" rx="7" ry="3" fill="#000" opacity=".4"/><rect x="${x-4}" y="${y-22}" width="8" height="18" rx="3" fill="${ZC[z.t]}"/><circle cx="${x}" cy="${y-26}" r="5" fill="${ZC[z.t]}"/></g>`}
-  for(let k=0;k<2;k++){const [x,y]=sp[k];const rep=k==1&&repairing>0;s+=`<g><rect x="${x-4}" y="${y-22}" width="8" height="18" rx="3" fill="${rep?'#ffd166':'#f1e8de'}"/><circle cx="${x}" cy="${y-26}" r="5" fill="#f1e8de"/></g>`}
-  for(let k=0;k<2;k++){const [x,y]=sp[k];s+=`<text x="${x}" y="${y-36}" fill="${k?'#7fa8ff':'#5fd35f'}" font-size="10" font-weight="700" text-anchor="middle" font-family="Barlow">${k?'APEZ MINI MATH':'BLACKSMILE'}</text>`}
+  for(const z of [...Z].sort((a,b)=>(a.p[0]+a.p[2])-(b.p[0]+b.p[2]))){const [x,y]=P(...z.p);s+=`<g><ellipse cx="${x}" cy="${y}" rx="6" ry="2.5" fill="#000" opacity=".4"/><rect x="${x-3.5}" y="${y-19}" width="7" height="15" rx="3" fill="${ZC[z.t]}"/><circle cx="${x}" cy="${y-22}" r="4.5" fill="${ZC[z.t]}"/></g>`}
+  for(let k=0;k<2;k++){const [x,y]=sp[k];s+=`<g><rect x="${x-3.5}" y="${y-19}" width="7" height="15" rx="3" fill="#f1e8de"/><circle cx="${x}" cy="${y-22}" r="4.5" fill="#f1e8de"/><text x="${x+(k?-6:6)}" y="${y-32}" fill="${k?'#7fa8ff':'#5fd35f'}" font-size="9" font-weight="700" text-anchor="${k?'end':'start'}" font-family="Barlow">${k?'APEZ MINI MATH':'BLACKSMILE'}</text></g>`}
   fx.innerHTML=s+shots;
-  if(spawned>=total&&Z.length==0){stop=true;line(`> HORDE REPOUSSÉE  ·  ${kills} tués  ·  ${repairs} réparation(s)  ·  bloc à ${Math.round(hp/50)} %`,'g');return}
-  if(hp<=0){stop=true;line('> BRÈCHE : le bloc sacrificiel a cédé. Il fallait réparer plus tôt.','k');return}
+  if(spawned>=total&&Z.length==0){stop=true;line(`> HORDE REPOUSSÉE  ·  ${kills} tués  ·  ${drops} chutes  ·  barreaux à ${Math.max(0,Math.round(bars))} %`,'g');return}
   requestAnimationFrame(frame);
  };
  requestAnimationFrame(t=>{last=t;frame(t)});
@@ -337,26 +344,22 @@ async function sim(){
 $('bSim').onclick=()=>{if(stop)sim()};
 
 function intro(){
- line('7DTD // planificateur de base · build J35 · BLACKSMILE (Xbox) + Apez Mini Math (PC)','k');
- line(`grille 15 × 17 · ${B.length} blocs prévus · 8 étapes`,'s');
+ line('7DTD // planificateur de base · v2 pont-levis · J35','k');
+ line('BLACKSMILE (Xbox) + Apez Mini Math (PC)','s');
+ line(`grille 15 × 26 · ${B.length} blocs prévus · ${NP} étapes`,'s');
  line('appuie sur Construire, puis Lancer la horde');
 }
 intro();
 
-// sections
-const hp=[["Bois",500,"#a07040"],["Pavé",1500,"#9b948a"],["Béton armé",5000,"#cfc8bc"],["Acier",10000,"#a9bccb"]];
-$('hpBars').innerHTML=hp.map(h=>`<div><span>${h[0]}</span><i style="width:${h[1]/100}%;background:${h[2]}"></i><em>${h[1].toLocaleString('fr-CA')}</em></div>`).join('');
-
 const byP=p=>{const m={};B.filter(b=>b.p==p).forEach(b=>m[b.m]=(m[b.m]||0)+1);return Object.entries(m).map(([k,v])=>`${v} × ${MAT[k].n.toLowerCase()}`).join(', ')};
 const DESC=[
- "Pose 4 piliers aux coins (x 5 et 9, z 3 et 7) et une colonne d'accès au milieu du côté nord (x 7, z 3). Chacun fait 4 blocs de haut (y 0 à 3). Commence en bois puis améliore jusqu'à l'acier.",
- "Dalle de 5 × 5 à y = 4, de x 5 à 9 et z 3 à 7. Construis-la depuis les piliers, en bloc plein.",
- "Sous le bord sud de la dalle, au centre : x 7, z 6 et 7, y 0 et 1. Ce sont 4 blocs de béton armé. Encadre-les d'acier (x 6 et 8 à z 7) et ferme au-dessus (x 7, z 7, y 2 et 3).",
- "Deux murs parallèles, x 6 et x 8, de z 8 à z 16, hauteur 2 (y 0 et 1). L'intérieur x 7 reste vide : c'est le couloir.",
- "À y = 2, coiffe les deux murs de béton armé et mets des barreaux de fer au centre (x 7), sauf à z 10, 12 et 14.",
- "Pièges à lames au plafond à z 10, 12 et 14 (lames vers le bas). Générateur sur la dalle à x 6, z 4, câblé vers les pièges.",
- "Parapet à y = 5 : acier sur les côtés nord, est et ouest, barreaux sur le côté sud pour tirer. Montants d'acier aux 4 coins (y 6) et toit entier de barreaux à y = 7.",
- "Échelle sur la face nord de la colonne d'accès (x 7, z 2, y 1 à 5). Trappe en acier dans le parapet à x 7, z 3."
+ "Quatre piliers de 2 × 2 blocs, hauteur 6 (y 0 à 5). Coins : x 4-5 / z 0-1, x 9-10 / z 0-1, x 4-5 / z 5-6, x 9-10 / z 5-6.",
+ "Dalle pleine de 7 × 7 à y = 6, de x 4 à 10 et de z 0 à 6. Posez-la depuis le dessus des piliers.",
+ "Pont d'un bloc de large à y = 6, sur x 7, de z 9 à z 14. Deux colonnes d'acier le portent, à z 11 et z 14 (y 0 à 5). Ne mettez pas de rambarde : les zombies marchent très bien sur un bloc de large.",
+ "Six marches sur x 7, de z 15 à z 20. La marche de z 15 monte jusqu'à y 5, celle de z 16 jusqu'à y 4, et ainsi de suite jusqu'à z 20 (y 0 seulement). Remplissez chaque colonne jusqu'au sol.",
+ "Deux trappes en fer à y = 6, sur x 7, à z 7 et z 8 : c'est le trou entre le bout du pont et la dalle. Fermées, elles servent de plancher. Vérifiez qu'Apez Mini Math les atteint toutes les deux depuis le bord de la dalle. Laissez le sol dessous vide : c'est la zone de chute.",
+ "Parapet d'un bloc à y = 7 : acier sur les côtés nord, est et ouest, barreaux sur tout le côté sud. Montants d'acier aux 4 coins (y 8) et toit plein en barreaux à y = 9.",
+ "Échelle sur x 7, z -1 (côté nord), de y 0 à 6. Trappe d'accès dans le parapet à x 7, z 0."
 ];
 $('layers').innerHTML=PH.map((n,i)=>`<div class="layer"><h3>${i+1}. ${n}</h3><p>${DESC[i]}</p><p class="note">${byP(i+1)}</p></div>`).join('');
 
@@ -365,18 +368,18 @@ $('matT').querySelector('tbody').innerHTML=Object.entries(tot).sort((a,b)=>b[1]-
 $('matTotal').textContent=B.length;
 
 const DAYS=[
- ["Jour 31","Récolte. BLACKSMILE : fer et charbon (voitures, minage). Apez Mini Math : pierre, argile, calcaire pour le ciment. Lancez la forge avec creuset tout de suite."],
- ["Jour 32","Étapes 1 à 3 en bois, puis améliorez. Le plancher d'abord : il vous sert d'échafaudage."],
- ["Jour 33","Couloir et plafond (étapes 4 et 5). Une mission de marchand le matin si vous manquez de pièces mécaniques."],
- ["Jour 34","Pièges, générateur, parapet, toit. Fabriquez les munitions : visez 600 balles chacun."],
- ["Jour 35","Matin : essence, réparations à 100 %, nourriture et pansements sur la dalle. À 20 h vous êtes en haut, à 21 h 30 l'échelle est cassée."]
+ ["Jour 31","Récolte. BLACKSMILE : fer et charbon (voitures, minage). Apez Mini Math : pierre, argile, calcaire pour le ciment. Lancez la forge tout de suite."],
+ ["Jour 32","Piliers et dalle en bois ou en pavé (étapes 1 et 2). La dalle vous sert d'échafaudage pour le reste."],
+ ["Jour 33","Pont, escalier et trappes (étapes 3 à 5). Améliorez les piliers en acier en premier."],
+ ["Jour 34","Parapet, toit, échelle. Munitions : visez 600 balles chacun. La nuit, faites le test des trappes avec quelques zombies normaux."],
+ ["Jour 35","Matin : tout en acier, réparations à 100 %, 6 blocs d'acier de secours, nourriture et pansements sur la dalle. À 20 h vous êtes en haut, à 21 h 30 l'échelle est cassée."]
 ];
 $('days').innerHTML=DAYS.map(d=>`<div class="layer"><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join('');
 
 const EVO=[
- ["Jour 42","Allongez le couloir de 6 blocs (z 17 à 22) avec 3 pièges de plus. Doublez le bloc sacrificiel en 3 profondeurs. Passez les piliers en 2 × 2."],
- ["Jour 49","Encerclez les piliers d'une jupe d'acier d'un bloc. Ajoutez une deuxième ligne de tir au toit pour les vautours. Prévoyez un démolisseur ou deux : zone dégagée de 10 blocs devant l'entrée pour les abattre de loin."],
- ["Jour 56 et plus","Deuxième couloir côté nord avec son propre bloc sacrificiel, pour diviser la horde. Un joueur par couloir, réparation chacun son tour."]
+ ["Jour 42","Montez la dalle de 2 blocs (chute de 8 au lieu de 6, plus de dégâts). Mettez des pics en fer dans la zone de chute. Allongez le pont de 4 blocs pour avoir plus de temps de tir."],
+ ["Jour 49","Ajoutez des pièges à lames sous le pont, dans le chemin de retour au sol. Pas d'électricité contre les chargés : les lames font des dégâts physiques. Doublez les colonnes du pont."],
+ ["Jour 56 et plus","Deuxième pont avec ses trappes, côté est. Chaque joueur gère son pont, et la horde se divise en deux."]
 ];
 $('evo').innerHTML=EVO.map(d=>`<div class="layer"><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join('');
 }
