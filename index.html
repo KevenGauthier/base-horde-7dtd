@@ -102,7 +102,7 @@ nav a{color:var(--dim);text-decoration:none}nav a:hover{color:var(--moon)}
  <div class="fix"><p><b class="bad">Cul-de-sac.</b> Le couloir finissait sur un mur, sans chemin jusqu'à vous. Quand un zombie n'a aucun chemin, il se met à casser des blocs, et rien ne garantit qu'il choisit le bon. Les piliers étaient juste à côté.</p><p><b class="ok">Correctif :</b> il y a maintenant un vrai chemin jusqu'à la plateforme. Les zombies marchent au lieu de creuser.</p></div>
  <div class="fix"><p><b class="bad">Murs aussi faibles que le bloc sacrificiel.</b> Les murs du couloir étaient en béton armé, comme le bloc à frapper. La horde pouvait percer sur le côté.</p><p><b class="ok">Correctif :</b> plus de murs du tout. Le pont est en acier et rien d'autre n'est à portée.</p></div>
  <div class="fix"><p><b class="bad">Piliers d'un seul bloc.</b> Un démolisseur qui explose à côté, et la plateforme tombe.</p><p><b class="ok">Correctif :</b> piliers en acier de 2 × 2, à l'écart du chemin des zombies.</p></div>
- <div class="fix"><p><b class="bad">Trop petit pour votre horde.</b> Au jour 35, à deux, avec de l'XP en plus et des radiés, chargés et infernaux qui apparaissent, votre gamestage est déjà haute. Un couloir de 9 blocs ne suffisait pas.</p><p><b class="ok">Correctif :</b> la chute renvoie chaque zombie au début du parcours. Ils prennent des dégâts à chaque tour et vous tirent dessus jamais.</p></div>
+ <div class="fix"><p><b class="bad">Trop petit pour votre horde.</b> Au jour 35, à deux, avec de l'XP en plus et des radiés, chargés et infernaux qui apparaissent, votre gamestage est déjà haute. Un couloir de 9 blocs ne suffisait pas.</p><p><b class="ok">Correctif :</b> la chute renvoie chaque zombie au début du parcours. Ils prennent des dégâts à chaque tour et ne vous atteignent jamais.</p></div>
 </div>
 </div>
 </section>
@@ -304,17 +304,17 @@ function sim(){
  stop=false;fx.innerHTML='';
  line('> LUNE DE SANG  ·  22 h 00  ·  horde en approche','k');
  const Z=[];let spawned=0,kills=0,drops=0,last=performance.now(),cd=[0,0],spawnT=0,open=0,bars=100;
- const total=24,types=['rad','chg','inf'];
+ const total=30,types=['rad','chg','inf'];
  const sp=[P(7.5,7,6.3),P(6.2,7,6.3)];
  const frame=now=>{
   if(stop)return;
   const dt=Math.min(.05,(now-last)/1000);last=now;
   spawnT-=dt;
-  if(spawned<total&&spawnT<=0){const t=types[spawned%3];Z.push({p:[...UP[0]],path:UP,i:1,t,hp:t=='rad'?150:120,sp:t=='inf'?2.3:1.7,fall:0});spawned++;spawnT=.9+Math.random()*.7}
+  if(spawned<total&&spawnT<=0){const t=types[spawned%3];Z.push({p:[...UP[0]],path:UP,i:1,t,hp:t=='rad'?230:190,sp:t=='inf'?2.6:2,fall:0});spawned++;spawnT=.5+Math.random()*.5}
   // trappes
   const onH=Z.filter(z=>z.path==UP&&z.i>=UP.length-1&&z.p[2]<9.1&&!z.fall);
   if(open>0){open-=dt;if(open<=0){HZ.forEach(h=>h.style.opacity='');}}
-  else if(onH.length>=2||onH.some(z=>z.p[2]<=7.7)){open=1;HZ.forEach(h=>h.style.opacity='.15');drops+=onH.length;onH.forEach(z=>{z.fall=1;z.hp-=35});line(`  Apez Mini Math · trappes ouvertes · ${onH.length} zombie(s) en chute`,'w')}
+  else if(onH.length>=2||onH.some(z=>z.p[2]<=7.7)){open=1;HZ.forEach(h=>h.style.opacity='.15');drops+=onH.length;onH.forEach(z=>{z.fall=1;z.hp-=60});line(`  Apez Mini Math · trappes ouvertes · ${onH.length} zombie(s) en chute`,'w')}
   let shots='';
   for(const z of Z){
    if(z.fall){z.p[1]-=14*dt;if(z.p[1]<=0){z.p[1]=0;z.fall=0;z.path=BACK;z.i=0}continue}
@@ -322,13 +322,13 @@ function sim(){
    const d=[w[0]-z.p[0],w[1]-z.p[1],w[2]-z.p[2]],L=Math.hypot(...d),st=z.sp*dt;
    if(L<=st){z.p=[...w];z.i++;if(z.path==BACK&&z.i>=BACK.length){z.path=UP;z.i=2}if(z.path==UP&&z.i>=UP.length){z.i=UP.length;bars-=4*dt}}
    else z.p=z.p.map((v,k)=>v+d[k]/L*st);
-   if(z.t=='rad')z.hp=Math.min(150,z.hp+5*dt);
+   if(z.t=='rad')z.hp=Math.min(230,z.hp+5*dt);
   }
   for(let s=0;s<2;s++){
    cd[s]-=dt;if(s==1&&open>0)continue;
    const c=Z.filter(z=>!z.fall&&z.path==UP&&z.i>=3).sort((a,b)=>a.p[2]-b.p[2]);
    const tgt=c[s]||c[0];
-   if(tgt&&cd[s]<=0){cd[s]=s?.6:.4;tgt.hp-=34;const [tx,ty]=P(tgt.p[0],tgt.p[1]+1.3,tgt.p[2]);shots+=`<line x1="${sp[s][0]}" y1="${sp[s][1]-14}" x2="${tx}" y2="${ty}" stroke="#ffd166" stroke-width="1.4"/>`}
+   if(tgt&&cd[s]<=0){cd[s]=s?.8:.55;tgt.hp-=24;const [tx,ty]=P(tgt.p[0],tgt.p[1]+1.3,tgt.p[2]);shots+=`<line x1="${sp[s][0]}" y1="${sp[s][1]-14}" x2="${tx}" y2="${ty}" stroke="#ffd166" stroke-width="1.4"/>`}
   }
   for(let i=Z.length-1;i>=0;i--)if(Z[i].hp<=0){kills++;Z.splice(i,1)}
   $('hKills').textContent=kills;$('hDrops').textContent=drops;
